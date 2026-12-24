@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chrome Extension (MV3) + n8n AI Lead Workflow Showcase (Sample Build)</title>
+  <meta name="description" content="Dual-tab Interactive Sample Build: test the PageSnap Chrome Manifest V3 Lead Clipper popup simulator and explore/download the n8n AI Lead Enrichment JSON workflow.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #fafaf9;
+      --surface: #ffffff;
+      --subtle: #f4f4f2;
+      --dark: #0f172a;
+      --code-bg: #0b1120;
+      --ink: #0f172a;
+      --ink-sec: #475569;
+      --ink-muted: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --accent: #059669;
+      --accent-hover: #047857;
+      --accent-soft: #ecfdf5;
+      --accent-border: #a7f3d0;
+      --blue-soft: #eff6ff;
+      --blue-ink: #1d4ed8;
+      --blue-border: #bfdbfe;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+    .topbar {
+      background: var(--dark);
+      color: #e2e8f0;
+      font-size: 13px;
+      border-bottom: 1px solid #1e293b;
+    }
+    .topbar-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+    }
+    .sample-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: rgba(251, 191, 36, 0.16);
+      color: #fcd34d;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+    .back-link {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #34d399;
+      font-weight: 600;
+    }
+    .back-link:hover { text-decoration: underline; }
+
+    .hero-head {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 36px 0 0;
+    }
+    .kicker {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-hover);
+      margin-bottom: 8px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(26px, 3.2vw, 36px);
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+    .lead {
+      margin: 0 0 24px;
+      color: var(--ink-sec);
+      max-width: 720px;
+      font-size: 15.5px;
+    }
+
+    /* Main Switch Tabs */
+    .main-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .main-tab-btn {
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 12px 18px;
+      border: 1px solid transparent;
+      border-bottom: none;
+      border-radius: 9px 9px 0 0;
+      background: transparent;
+      color: var(--ink-sec);
+      cursor: pointer;
+    }
+    .main-tab-btn.active {
+      background: var(--bg);
+      color: var(--ink);
+      border-color: var(--border);
+      margin-bottom: -1px;
+    }
+
+    .stage {
+      padding: 28px 0 60px;
+    }
+    .hidden { display: none !important; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-accent:hover { background: var(--accent-hover); }
+    .btn-dark { background: var(--dark); color: #fff; border-color: var(--dark); }
+    .btn-dark:hover { background: #1e293b; }
+    .btn-outline { background: #fff; color: var(--ink); border-color: var(--border-strong); }
+    .btn-outline:hover { background: var(--subtle); }
+
+    /* TAB 1: Chrome Extension Simulator */
+    .ext-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) 372px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .browser-mock {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.08);
+    }
+    .browser-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      background: var(--subtle);
+      border-bottom: 1px solid var(--border);
+    }
+    .dots { display: flex; gap: 6px; }
+    .dots i { width: 10px; height: 10px; border-radius: 50%; background: #cbd5e1; display: block; }
+    .url-bar {
+      flex: 1;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 11px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-sec);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .browser-body {
+      padding: 20px;
+      display: grid;
+      gap: 14px;
+    }
+    .browser-hint {
+      font-size: 13px;
+      color: var(--ink-sec);
+      background: var(--blue-soft);
+      border: 1px solid var(--blue-border);
+      color: var(--blue-ink);
+      padding: 9px 12px;
+      border-radius: 7px;
+    }
+    .prospect-cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .prospect-card {
+      text-align: left;
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      padding: 14px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .prospect-card:hover { border-color: #94a3b8; }
+    .prospect-card.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .prospect-title {
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 4px;
+      color: var(--ink);
+    }
+    .prospect-desc {
+      font-size: 12.5px;
+      color: var(--ink-sec);
+      margin-bottom: 8px;
+    }
+    .prospect-meta {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      word-break: break-all;
+    }
+
+    /* Authentic Popup Frame */
+    .popup-shell {
+      background: #fff;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 18px 38px -14px rgba(15, 23, 42, 0.22);
+    }
+    .popup-head {
+      background: var(--dark);
+      color: #f8fafc;
+      padding: 13px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .popup-brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .popup-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #fff;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .popup-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      background: #1e293b;
+      color: #a7f3d0;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .popup-controls {
+      padding: 14px 15px;
+      background: var(--subtle);
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      gap: 10px;
+    }
+    .detected-preview {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 9px 11px;
+      font-size: 12px;
+    }
+    .detected-preview div {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .popup-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .popup-row select {
+      flex: 1;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+    }
+    .popup-status {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      min-height: 18px;
+    }
+    .popup-list-box {
+      padding: 12px 15px;
+      max-height: 250px;
+      overflow-y: auto;
+    }
+    .popup-list-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+    }
+    .clear-btn {
+      background: none;
+      border: none;
+      color: #dc2626;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .clipped-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+    }
+    .clipped-item {
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px 10px;
+      background: #fff;
+      font-size: 12px;
+    }
+    .clipped-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+    .clipped-tag {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+      border: 1px solid var(--accent-border);
+      padding: 1px 6px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+    .popup-footer {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 12px 15px;
+      border-top: 1px solid var(--border);
+    }
+
+    .install-card {
+      margin-top: 22px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 13.5px;
+    }
+
+    /* TAB 2: n8n Workflow Canvas & Inspector */
+    .n8n-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .canvas-wrap {
+      background:
+        radial-gradient(circle at 1px 1px, #cbd5e1 1px, transparent 0) 0 0 / 22px 22px,
+        #f8fafc;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 28px 22px;
+      overflow-x: auto;
+      margin-bottom: 20px;
+    }
+    .flow-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 920px;
+    }
+    .flow-node {
+      flex: 1;
+      background: #fff;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 13px 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: left;
+      position: relative;
+    }
+    .flow-node:hover { border-color: var(--ink); }
+    .flow-node.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15);
+    }
+    .flow-node.executed {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .node-type {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+    .node-name {
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+    .node-sub {
+      font-size: 11px;
+      color: var(--ink-sec);
+      margin-top: 4px;
+    }
+    .flow-arrow {
+      font-family: var(--font-mono);
+      color: var(--ink-muted);
+      font-weight: 700;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+    .flow-branch {
+      display: grid;
+      gap: 10px;
+      flex: 1.15;
+    }
+
+    .inspector-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 20px;
+    }
+    .inspector-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .inspector-head {
+      padding: 12px 16px;
+      background: var(--subtle);
+      border-bottom: 1px solid var(--border);
+      font-weight: 700;
+      font-size: 13.5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .inspector-body {
+      padding: 16px;
+      font-size: 13.5px;
+      color: var(--ink-sec);
+    }
+    pre.json-view {
+      margin: 0;
+      padding: 16px;
+      background: var(--code-bg);
+      color: #a7f3d0;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.55;
+      overflow-x: auto;
+      max-height: 300px;
+    }
+
+    @media (max-width: 960px) {
+      .ext-grid, .inspector-grid { grid-template-columns: 1fr; }
+      .prospect-cards { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="container topbar-inner">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span class="sample-tag">Sample Build · Interactive Demo</span>
+        <span>Loadable Chrome Manifest V3 Extension + Importable n8n AI Lead Enrichment Blueprint.</span>
+      </div>
+      <a href="../../index.html" class="back-link">← Back to Portfolio Hub</a>
+    </div>
+  </div>
+
+  <header class="hero-head">
+    <div class="container">
+      <div class="kicker">Demo 03 · Chrome Manifest V3 &amp; n8n AI Automation</div>
+      <h1>Lead Capture Extension + n8n AI Enrichment Workflow</h1>
+      <p class="lead">
+        Test both deliverables interactively: clip prospects from simulated web pages using the PageSnap MV3 popup simulator, then switch tabs to inspect, simulate, and download the real n8n AI lead triage workflow JSON.
+      </p>
+
+      <div class="main-tabs" role="tablist">
+        <button type="button" class="main-tab-btn active" data-main-tab="chrome">Tab 1 · Chrome Extension (PageSnap MV3)</button>
+        <button type="button" class="main-tab-btn" data-main-tab="n8n">Tab 2 · n8n AI Lead Workflow (.json)</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container stage">
+    <!-- TAB 1: CHROME EXTENSION -->
+    <section id="panel-chrome">
+      <div class="ext-grid">
+        <!-- Simulated Active Browser Tab -->
+        <div class="browser-mock">
+          <div class="browser-bar">
+            <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+            <div class="url-bar" id="simUrlBar">https://northstar-agency.example/contact</div>
+          </div>
+          <div class="browser-body">
+            <div class="browser-hint">
+              <strong>Interactive Simulator:</strong> Click any prospect webpage card below to switch the simulated active browser tab, then click <strong>+ Clip Active Page</strong> inside the Chrome extension popup on the right.
+            </div>
+            <div class="prospect-cards" id="prospectCards"></div>
+          </div>
+        </div>
+
+        <!-- Chrome Popup Simulator -->
+        <aside class="popup-shell" aria-label="PageSnap Lead Clipper extension popup simulator">
+          <div class="popup-head">
+            <div class="popup-brand">
+              <span class="popup-icon">PS</span>
+              <div>
+                <div style="font-weight:700;font-size:13.5px;">PageSnap Clipper</div>
+                <div style="font-size:11px;color:#94a3b8;">Manifest V3 Popup Simulator</div>
+              </div>
+            </div>
+            <span class="popup-badge" id="simCount">0 saved</span>
+          </div>
+
+          <div class="popup-controls">
+            <div class="detected-preview">
+              <div style="font-weight:700;color:var(--ink);" id="detTitle">—</div>
+              <div style="font-family:var(--font-mono);color:var(--accent-hover);" id="detEmail">—</div>
+              <div style="font-family:var(--font-mono);color:var(--ink-muted);font-size:11px;" id="detUrl">—</div>
+            </div>
+
+            <div class="popup-row">
+              <label for="simTag">Assign Tag</label>
+              <select id="simTag">
+                <option value="Hot Lead">Hot Lead</option>
+                <option value="Agency">Agency</option>
+                <option value="SaaS">SaaS</option>
+                <option value="Follow-Up">Follow-Up</option>
+              </select>
+            </div>
+
+            <button type="button" class="btn btn-accent" id="simClipBtn" style="width:100%;">+ Clip Active Page</button>
+            <div class="popup-status" id="simStatus">Ready to clip the selected browser tab.</div>
+          </div>
+
+          <div class="popup-list-box">
+            <div class="popup-list-head">
+              <span>Clipped Prospects</span>
+              <button type="button" class="clear-btn" id="simClearBtn">Clear</button>
+            </div>
+            <ul class="clipped-list" id="simLeadList">
+              <li style="font-size:12px;color:var(--ink-muted);">No prospects clipped yet.</li>
+            </ul>
+          </div>
+
+          <div class="popup-footer">
+            <button type="button" class="btn btn-outline" id="simExportCsv">↓ Export CSV</button>
+            <button type="button" class="btn btn-outline" id="simExportJson">↓ Export JSON</button>
+          </div>
+        </aside>
+      </div>
+
+      <div class="install-card">
+        <div>
+          <strong>Real Chrome Manifest V3 Source Included:</strong> Inspect <code>extension/manifest.json</code>, <code>popup.html</code>, <code>popup.js</code>, and icons. Load unpacked in <code>chrome://extensions</code> with Developer Mode enabled.
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a href="./extension/manifest.json" target="_blank" class="btn btn-outline">View manifest.json</a>
+          <a href="./extension/popup.js" target="_blank" class="btn btn-outline">View popup.js</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: N8N AI WORKFLOW -->
+    <section id="panel-n8n" class="hidden">
+      <div class="n8n-toolbar">
+        <div>
+          <strong style="font-size:15px;">n8n AI Lead Enrichment &amp; Priority Routing</strong>
+          <div style="font-size:13px;color:var(--ink-sec);">Click any node on the canvas to inspect its role &amp; payload, or simulate an incoming webhook execution.</div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-accent" id="simWebhookBtn">▶ Simulate Webhook Run</button>
+          <button type="button" class="btn btn-outline" id="copyN8nBtn">Copy Workflow JSON</button>
+          <a href="./n8n-ai-lead-workflow.json" download="n8n-ai-lead-workflow.json" class="btn btn-dark">↓ Download .json</a>
+        </div>
+      </div>
+
+      <div class="canvas-wrap">
+        <div class="flow-row" id="flowCanvas">
+          <button type="button" class="flow-node active" data-node="webhook">
+            <div class="node-type">Trigger · POST</div>
+            <div class="node-name">Webhook Trigger</div>
+            <div class="node-sub">/inbound-lead-enrichment</div>
+          </button>
+          <span class="flow-arrow">→</span>
+
+          <button type="button" class="flow-node" data-node="normalize">
+            <div class="node-type">Transform · JS</div>
+            <div class="node-name">Normalize Lead Data</div>
+            <div class="node-sub">Trim, lowercase, domain</div>
+          </button>
+          <span class="flow-arrow">→</span>
+
+          <button type="button" class="flow-node" data-node="openai">
+            <div class="node-type">AI · OpenAI</div>
+            <div class="node-name">OpenAI Classifier</div>
+            <div class="node-sub">ICP tier + intent JSON</div>
+          </button>
+          <span class="flow-arrow">→</span>
+
+          <button type="button" class="flow-node" data-node="parse">
+            <div class="node-type">Transform · JS</div>
+            <div class="node-name">Parse AI Output</div>
+            <div class="node-sub">Safe JSON fallback</div>
+          </button>
+          <span class="flow-arrow">→</span>
+
+          <button type="button" class="flow-node" data-node="router">
+            <div class="node-type">Logic · IF</div>
+            <div class="node-name">Is High Priority?</div>
+            <div class="node-sub">priority_tier == HIGH</div>
+          </button>
+          <span class="flow-arrow">→</span>
+
+          <div class="flow-branch">
+            <button type="button" class="flow-node" data-node="slack">
+              <div class="node-type">Output · Slack</div>
+              <div class="node-name">Slack Priority Alert</div>
+              <div class="node-sub">Notify #inbound-leads</div>
+            </button>
+            <button type="button" class="flow-node" data-node="sheets">
+              <div class="node-type">Output · Sheets</div>
+              <div class="node-name">Log to Google Sheets</div>
+              <div class="node-sub">Append all enriched leads</div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="inspector-grid">
+        <div class="inspector-card">
+          <div class="inspector-head">
+            <span id="inspTitle">Node Inspector · Webhook Trigger</span>
+            <span style="font-family:var(--font-mono);font-size:11px;color:var(--accent-hover);" id="inspType">n8n-nodes-base.webhook</span>
+          </div>
+          <div class="inspector-body">
+            <p id="inspDesc" style="margin-top:0;"></p>
+            <div style="font-size:12px;font-family:var(--font-mono);color:var(--ink-muted);margin-bottom:8px;">Sample Node Output Payload:</div>
+            <pre class="json-view" id="inspPayload"></pre>
+          </div>
+        </div>
+
+        <div class="inspector-card">
+          <div class="inspector-head">
+            <span>Importable Blueprint (Placeholder Credentials Only)</span>
+            <span style="font-family:var(--font-mono);font-size:11px;color:var(--ink-muted);">n8n-ai-lead-workflow.json</span>
+          </div>
+          <pre class="json-view" id="n8nJsonPreview"></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      // Main Tab Switching
+      const mainTabBtns = document.querySelectorAll('.main-tab-btn');
+      mainTabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.mainTab;
+          mainTabBtns.forEach((b) => b.classList.toggle('active', b === btn));
+          document.getElementById('panel-chrome').classList.toggle('hidden', target !== 'chrome');
+          document.getElementById('panel-n8n').classList.toggle('hidden', target !== 'n8n');
+        });
+      });
+
+      // ================= TAB 1: CHROME EXTENSION SIMULATOR =================
+      const PROSPECTS = [
+        {
+          id: 'northstar',
+          title: 'Northstar Performance Agency — Partner Inquiry',
+          desc: 'B2B paid acquisition agency managing 28 SaaS retainers. Seeking automated Monday client reporting.',
+          email: 'ops@northstar-agency.example',
+          domain: 'northstar-agency.example',
+          url: 'https://northstar-agency.example/contact',
+          defaultTag: 'Agency'
+        },
+        {
+          id: 'kestrel',
+          title: 'Kestrel Ops — Logistics Automation Platform',
+          desc: 'Series A operations team looking for a Python CSV ingestion pipeline and supplier portal scraper.',
+          email: 'founders@kestrelops.example',
+          domain: 'kestrelops.example',
+          url: 'https://kestrelops.example/about',
+          defaultTag: 'SaaS'
+        },
+        {
+          id: 'harbor',
+          title: 'Harbor Dental Group — Multi-Location Clinics',
+          desc: '14-clinic group needing a lightweight Chrome extension to copy patient lead forms into their CRM.',
+          email: 'growth@harbordental.example',
+          domain: 'harbordental.example',
+          url: 'https://harbordental.example/partners',
+          defaultTag: 'Hot Lead'
+        },
+        {
+          id: 'brightledger',
+          title: 'BrightLedger Advisory — Fractional CFO Team',
+          desc: 'Boutique advisory firm rebuilding its conversion landing page with an interactive retainer estimator.',
+          email: 'hello@brightledger.example',
+          domain: 'brightledger.example',
+          url: 'https://brightledger.example/services',
+          defaultTag: 'Follow-Up'
+        }
+      ];
+
+      let activeProspect = PROSPECTS[0];
+      let clippedLeads = [];
+
+      const prospectCardsEl = document.getElementById('prospectCards');
+      const simUrlBar = document.getElementById('simUrlBar');
+      const detTitle = document.getElementById('detTitle');
+      const detEmail = document.getElementById('detEmail');
+      const detUrl = document.getElementById('detUrl');
+      const simTag = document.getElementById('simTag');
+      const simCount = document.getElementById('simCount');
+      const simStatus = document.getElementById('simStatus');
+      const simLeadList = document.getElementById('simLeadList');
+
+      function escapeHtml(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function selectProspect(p) {
+        activeProspect = p;
+        simUrlBar.textContent = p.url;
+        detTitle.textContent = p.title;
+        detEmail.textContent = p.email;
+        detUrl.textContent = p.domain;
+        simTag.value = p.defaultTag;
+        renderProspectCards();
+      }
+
+      function renderProspectCards() {
+        prospectCardsEl.innerHTML = PROSPECTS.map(
+          (p) => `<button type="button" class="prospect-card ${p.id === activeProspect.id ? 'selected' : ''}" data-pid="${p.id}">
+            <div class="prospect-title">${escapeHtml(p.title)}</div>
+            <div class="prospect-desc">${escapeHtml(p.desc)}</div>
+            <div class="prospect-meta">mailto: ${escapeHtml(p.email)}<br>${escapeHtml(p.url)}</div>
+          </button>`
+        ).join('');
+        prospectCardsEl.querySelectorAll('.prospect-card').forEach((card) => {
+          card.addEventListener('click', () => {
+            const found = PROSPECTS.find((x) => x.id === card.dataset.pid);
+            if (found) selectProspect(found);
+          });
+        });
+      }
+
+      function renderClipped() {
+        simCount.textContent = `${clippedLeads.length} saved`;
+        if (!clippedLeads.length) {
+          simLeadList.innerHTML = '<li style="font-size:12px;color:var(--ink-muted);">No prospects clipped yet.</li>';
+          return;
+        }
+        simLeadList.innerHTML = clippedLeads
+          .map(
+            (item, idx) => `<li class="clipped-item">
+              <div class="clipped-item-top">
+                <strong style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(item.title)}</strong>
+                <span class="clipped-tag">${escapeHtml(item.tag)}</span>
+              </div>
+              <div style="font-family:var(--font-mono);font-size:11px;color:var(--ink-muted);display:flex;justify-content:space-between;gap:6px;">
+                <span>${escapeHtml(item.email)}</span>
+                <button type="button" data-rm="${idx}" style="background:none;border:none;color:#94a3b8;cursor:pointer;font-size:11px;">✕</button>
+              </div>
+            </li>`
+          )
+          .join('');
+        simLeadList.querySelectorAll('[data-rm]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            clippedLeads.splice(Number(btn.dataset.rm), 1);
+            renderClipped();
+          });
+        });
+      }
+
+      document.getElementById('simClipBtn').addEventListener('click', () => {
+        const record = {
+          title: activeProspect.title,
+          email: activeProspect.email,
+          domain: activeProspect.domain,
+          url: activeProspect.url,
+          tag: simTag.value,
+          clippedAt: new Date().toISOString()
+        };
+        clippedLeads.unshift(record);
+        renderClipped();
+        simStatus.textContent = `Clipped "${record.domain}" as ${record.tag}.`;
+      });
+
+      document.getElementById('simClearBtn').addEventListener('click', () => {
+        clippedLeads = [];
+        renderClipped();
+        simStatus.textContent = 'Cleared saved clips.';
+      });
+
+      function triggerDownload(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      document.getElementById('simExportCsv').addEventListener('click', () => {
+        if (!clippedLeads.length) {
+          simStatus.textContent = 'Clip at least one prospect before exporting CSV.';
+          return;
+        }
+        const fields = ['title', 'email', 'domain', 'url', 'tag', 'clippedAt'];
+        const esc = (v) => (/[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
+        const csv = [fields.join(','), ...clippedLeads.map((l) => fields.map((f) => esc(l[f])).join(','))].join('\n');
+        triggerDownload('pagesnap-leads.csv', csv + '\n', 'text/csv;charset=utf-8;');
+        simStatus.textContent = `Downloaded CSV with ${clippedLeads.length} lead(s).`;
+      });
+
+      document.getElementById('simExportJson').addEventListener('click', () => {
+        if (!clippedLeads.length) {
+          simStatus.textContent = 'Clip at least one prospect before exporting JSON.';
+          return;
+        }
+        triggerDownload('pagesnap-leads.json', JSON.stringify(clippedLeads, null, 2) + '\n', 'application/json');
+        simStatus.textContent = `Downloaded JSON with ${clippedLeads.length} lead(s).`;
+      });
+
+      selectProspect(PROSPECTS[0]);
+
+      // ================= TAB 2: N8N AI WORKFLOW =================
+      const NODE_DETAILS = {
+        webhook: {
+          title: 'Webhook Trigger',
+          type: 'n8n-nodes-base.webhook',
+          desc: 'Accepts POST JSON payloads from landing page forms, Typeform, or Chrome extensions at /webhook/inbound-lead-enrichment.',
+          payload: {
+            full_name: '  Elena   Rodriguez ',
+            email: 'ELENA@SOLARIS-AGENCY.EXAMPLE',
+            company: 'Solaris Agency',
+            message: 'Need a Python scraper + n8n alert workflow by Friday. Budget approved.',
+            source: 'landing_page'
+          }
+        },
+        normalize: {
+          title: 'Normalize Lead Data',
+          type: 'n8n-nodes-base.code',
+          desc: 'Deterministic JS cleanup runs before any LLM call: trims whitespace, lowercases email, extracts company domain, and stamps UTC time.',
+          payload: {
+            full_name: 'Elena Rodriguez',
+            email: 'elena@solaris-agency.example',
+            domain: 'solaris-agency.example',
+            company: 'Solaris Agency',
+            source: 'landing_page',
+            received_at: '2026-12-24T12:00:00.000Z'
+          }
+        },
+        openai: {
+          title: 'OpenAI Lead Classifier',
+          type: 'n8n-nodes-base.openAi',
+          desc: 'Uses low-temperature structured JSON prompting (gpt-4o-mini) with placeholder OpenAI credential ID to classify urgency, service category, and next action.',
+          payload: {
+            priority_tier: 'HIGH',
+            intent_category: 'n8n_workflow',
+            summary: 'Agency lead requesting Python scraper + n8n alerts with approved budget and Friday deadline.',
+            recommended_next_step: 'Send fixed-scope 48h quote and sample n8n blueprint.'
+          }
+        },
+        parse: {
+          title: 'Parse AI Classification',
+          type: 'n8n-nodes-base.code',
+          desc: 'Safely parses the LLM response with deterministic fallback defaults so malformed model output never breaks downstream Slack or Sheets writes.',
+          payload: {
+            full_name: 'Elena Rodriguez',
+            email: 'elena@solaris-agency.example',
+            company: 'Solaris Agency',
+            priority_tier: 'HIGH',
+            intent_category: 'n8n_workflow',
+            ai_summary: 'Agency lead requesting Python scraper + n8n alerts with approved budget.'
+          }
+        },
+        router: {
+          title: 'Is High Priority?',
+          type: 'n8n-nodes-base.if',
+          desc: 'Evaluates priority_tier === "HIGH". High-priority leads trigger immediate Slack alerts; all leads are logged to Google Sheets in parallel.',
+          payload: {
+            branch_taken: 'TRUE (HIGH priority)',
+            routes_to: ['Slack Priority Alert', 'Log to Google Sheets']
+          }
+        },
+        slack: {
+          title: 'Slack Priority Alert',
+          type: 'n8n-nodes-base.slack',
+          desc: 'Posts a formatted summary block into your designated Slack channel using a placeholder Slack Bot Token credential.',
+          payload: {
+            channel: '#inbound-leads',
+            status: 'queued_for_post',
+            text: '*High-Priority Lead Received* — Elena Rodriguez (Solaris Agency) · n8n_workflow'
+          }
+        },
+        sheets: {
+          title: 'Log to Google Sheets',
+          type: 'n8n-nodes-base.googleSheets',
+          desc: 'Appends every normalized + AI-enriched lead into the Leads worksheet with explicit column mapping and placeholder OAuth2 credentials.',
+          payload: {
+            spreadsheet: 'REPLACE_WITH_GOOGLE_SPREADSHEET_ID',
+            sheet: 'Leads',
+            appended_columns: ['Received At', 'Full Name', 'Email', 'Company', 'Priority Tier', 'Category', 'AI Summary', 'Next Step']
+          }
+        }
+      };
+
+      const N8N_WORKFLOW_JSON = {
+        name: 'AI Inbound Lead Enrichment & Priority Routing (Sample Blueprint)',
+        nodes: [
+          { id: 'node-webhook-intake', name: 'Webhook Trigger', type: 'n8n-nodes-base.webhook', typeVersion: 2, position: [220, 300], parameters: { httpMethod: 'POST', path: 'inbound-lead-enrichment', responseMode: 'onReceived' } },
+          { id: 'node-normalize-lead', name: 'Normalize Lead Data', type: 'n8n-nodes-base.code', typeVersion: 2, position: [460, 300] },
+          { id: 'node-openai-classify', name: 'OpenAI Lead Classifier', type: 'n8n-nodes-base.openAi', typeVersion: 1.1, position: [700, 300], credentials: { openAiApi: { id: 'REPLACE_WITH_YOUR_OPENAI_CREDENTIAL_ID', name: 'OpenAI API (Placeholder)' } } },
+          { id: 'node-parse-classification', name: 'Parse AI Classification', type: 'n8n-nodes-base.code', typeVersion: 2, position: [940, 300] },
+          { id: 'node-if-high-priority', name: 'Is High Priority?', type: 'n8n-nodes-base.if', typeVersion: 2, position: [1180, 220] },
+          { id: 'node-slack-alert', name: 'Slack Priority Alert', type: 'n8n-nodes-base.slack', typeVersion: 2.2, position: [1440, 140], credentials: { slackApi: { id: 'REPLACE_WITH_YOUR_SLACK_CREDENTIAL_ID', name: 'Slack Bot Token (Placeholder)' } } },
+          { id: 'node-sheets-log', name: 'Log to Google Sheets', type: 'n8n-nodes-base.googleSheets', typeVersion: 4.4, position: [1440, 380], credentials: { googleSheetsOAuth2Api: { id: 'REPLACE_WITH_YOUR_GOOGLE_SHEETS_CREDENTIAL_ID', name: 'Google Sheets OAuth2 (Placeholder)' } } }
+        ],
+        connections: {
+          'Webhook Trigger': { main: [[{ node: 'Normalize Lead Data', type: 'main', index: 0 }]] },
+          'Normalize Lead Data': { main: [[{ node: 'OpenAI Lead Classifier', type: 'main', index: 0 }]] },
+          'OpenAI Lead Classifier': { main: [[{ node: 'Parse AI Classification', type: 'main', index: 0 }]] },
+          'Parse AI Classification': { main: [[{ node: 'Is High Priority?', type: 'main', index: 0 }, { node: 'Log to Google Sheets', type: 'main', index: 0 }]] },
+          'Is High Priority?': { main: [[{ node: 'Slack Priority Alert', type: 'main', index: 0 }], []] }
+        },
+        active: false,
+        settings: { executionOrder: 'v1' }
+      };
+
+      const flowNodes = document.querySelectorAll('.flow-node');
+      const inspTitle = document.getElementById('inspTitle');
+      const inspType = document.getElementById('inspType');
+      const inspDesc = document.getElementById('inspDesc');
+      const inspPayload = document.getElementById('inspPayload');
+      const n8nJsonPreview = document.getElementById('n8nJsonPreview');
+
+      let fullWorkflowText = JSON.stringify(N8N_WORKFLOW_JSON, null, 2);
+      n8nJsonPreview.textContent = fullWorkflowText;
+
+      // Attempt to load exact standalone workflow JSON when served over HTTP(S)
+      fetch('./n8n-ai-lead-workflow.json')
+        .then((res) => (res.ok ? res.text() : null))
+        .then((text) => {
+          if (text) {
+            fullWorkflowText = text;
+            n8nJsonPreview.textContent = text;
+          }
+        })
+        .catch(() => {
+          // Keeps inline summary fallback under file:// protocol
+        });
+
+      function inspectNode(nodeKey) {
+        const info = NODE_DETAILS[nodeKey];
+        if (!info) return;
+        flowNodes.forEach((el) => el.classList.toggle('active', el.dataset.node === nodeKey));
+        inspTitle.textContent = 'Node Inspector · ' + info.title;
+        inspType.textContent = info.type;
+        inspDesc.textContent = info.desc;
+        inspPayload.textContent = JSON.stringify(info.payload, null, 2);
+      }
+
+      flowNodes.forEach((nodeEl) => {
+        nodeEl.addEventListener('click', () => inspectNode(nodeEl.dataset.node));
+      });
+      inspectNode('webhook');
+
+      document.getElementById('simWebhookBtn').addEventListener('click', () => {
+        const sequence = ['webhook', 'normalize', 'openai', 'parse', 'router', 'slack', 'sheets'];
+        flowNodes.forEach((n) => n.classList.remove('executed'));
+        sequence.forEach((key, idx) => {
+          setTimeout(() => {
+            const el = document.querySelector(`.flow-node[data-node="${key}"]`);
+            if (el) el.classList.add('executed');
+            inspectNode(key);
+          }, idx * 260);
+        });
+      });
+
+      const copyN8nBtn = document.getElementById('copyN8nBtn');
+      copyN8nBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(fullWorkflowText);
+        } catch (_err) {
+          const ta = document.createElement('textarea');
+          ta.value = fullWorkflowText;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        }
+        const orig = copyN8nBtn.textContent;
+        copyN8nBtn.textContent = 'Copied JSON!';
+        setTimeout(() => (copyN8nBtn.textContent = orig), 1600);
+      });
+    })();
+  </script>
+</body>
+</html>

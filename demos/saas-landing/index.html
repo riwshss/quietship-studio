@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PulseFlow — Automated Weekly Client Reporting for Agencies (Sample Build)</title>
+  <meta name="description" content="Sample Build / Interactive Demo of a B2B SaaS landing page: PulseFlow automated weekly client reporting with live ROI calculator, pricing toggle, and FAQ accordion.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-dark: #0f172a;
+      --ink: #0f172a;
+      --ink-secondary: #475569;
+      --ink-muted: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --brand: #0f766e;
+      --brand-hover: #115e59;
+      --brand-soft: #f0fdfa;
+      --brand-border: #99f6e4;
+      --amber-bg: #fffbeb;
+      --amber-ink: #b45309;
+      --amber-border: #fde68a;
+      --radius: 10px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Demo Notice Banner */
+    .demo-banner {
+      background: var(--bg-dark);
+      color: #e2e8f0;
+      font-size: 13px;
+      border-bottom: 1px solid #1e293b;
+    }
+    .demo-banner-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+    }
+    .demo-banner-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .demo-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: rgba(251, 191, 36, 0.16);
+      color: #fcd34d;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+    .back-link {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #5eead4;
+      font-weight: 600;
+    }
+    .back-link:hover { text-decoration: underline; }
+
+    /* Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      height: 66px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 800;
+      font-size: 17px;
+      letter-spacing: -0.03em;
+    }
+    .logo-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--brand);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 13px;
+    }
+    .nav-menu {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+    }
+    .nav-menu a:hover { color: var(--ink); }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .menu-toggle {
+      display: none;
+      background: none;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-brand {
+      background: var(--brand);
+      color: #fff;
+      border-color: var(--brand);
+    }
+    .btn-brand:hover {
+      background: var(--brand-hover);
+      border-color: var(--brand-hover);
+    }
+    .btn-dark {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+    .btn-dark:hover { background: #1e293b; }
+    .btn-outline {
+      background: #fff;
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+    .btn-outline:hover { background: var(--bg-subtle); }
+
+    /* Hero */
+    .hero {
+      padding: 72px 0 76px;
+      background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+      border-bottom: 1px solid var(--border);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 44px;
+      align-items: center;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--brand);
+      background: var(--brand-soft);
+      border: 1px solid var(--brand-border);
+      padding: 4px 11px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+    .hero h1 {
+      margin: 0 0 18px;
+      font-size: clamp(32px, 4.2vw, 48px);
+      line-height: 1.1;
+      letter-spacing: -0.035em;
+      font-weight: 800;
+    }
+    .hero p {
+      margin: 0 0 26px;
+      font-size: 17px;
+      color: var(--ink-secondary);
+      max-width: 540px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .hero-note {
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    /* Report Mockup Card */
+    .report-card {
+      background: #fff;
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      box-shadow: 0 18px 40px -16px rgba(15, 23, 42, 0.14);
+      overflow: hidden;
+    }
+    .report-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+    .report-title {
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .status-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--brand);
+      background: var(--brand-soft);
+      border: 1px solid var(--brand-border);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .report-body {
+      padding: 20px;
+      display: grid;
+      gap: 16px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .kpi {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      background: #fff;
+    }
+    .kpi-label {
+      font-size: 11px;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+    .kpi-val {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 2px 0;
+    }
+    .kpi-delta {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--brand);
+      font-weight: 600;
+    }
+    .bar-chart {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      background: var(--bg-subtle);
+    }
+    .bar-chart-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--ink-secondary);
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .bars {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      align-items: end;
+      height: 82px;
+    }
+    .bar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      height: 100%;
+      justify-content: flex-end;
+    }
+    .bar {
+      width: 100%;
+      border-radius: 4px 4px 0 0;
+      background: #cbd5e1;
+    }
+    .bar.active { background: var(--brand); }
+    .bar-day {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-muted);
+    }
+    .report-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-strong);
+    }
+
+    /* Sections */
+    .section {
+      padding: 76px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-subtle { background: var(--bg-subtle); }
+    .section-head {
+      max-width: 640px;
+      margin-bottom: 40px;
+    }
+    .kicker {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--brand);
+      margin-bottom: 8px;
+    }
+    .section-head h2 {
+      margin: 0 0 10px;
+      font-size: clamp(26px, 3vw, 34px);
+      letter-spacing: -0.03em;
+      line-height: 1.18;
+    }
+    .section-head p {
+      margin: 0;
+      color: var(--ink-secondary);
+      font-size: 16px;
+    }
+
+    /* Features */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .feature-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+    .feature-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: var(--brand-soft);
+      border: 1px solid var(--brand-border);
+      color: var(--brand);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 14px;
+    }
+    .feature-card h3 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      letter-spacing: -0.02em;
+    }
+    .feature-card p {
+      margin: 0;
+      font-size: 14.5px;
+      color: var(--ink-secondary);
+    }
+
+    /* ROI Calculator */
+    .roi-wrap {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 28px;
+      background: #fff;
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 32px;
+    }
+    .roi-controls {
+      display: grid;
+      gap: 24px;
+    }
+    .slider-group label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 14.5px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .slider-val {
+      font-family: var(--font-mono);
+      color: var(--brand);
+      font-weight: 700;
+      font-size: 15px;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--brand);
+      cursor: pointer;
+    }
+    .slider-hints {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+      margin-top: 3px;
+    }
+    .roi-output {
+      background: var(--bg-dark);
+      color: #f8fafc;
+      border-radius: 10px;
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .roi-primary-label {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #94a3b8;
+    }
+    .roi-primary-num {
+      font-size: 42px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: #5eead4;
+      line-height: 1.1;
+      margin-top: 4px;
+    }
+    .roi-sub-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      padding-top: 18px;
+      border-top: 1px solid #1e293b;
+    }
+    .roi-sub strong {
+      display: block;
+      font-size: 21px;
+      font-family: var(--font-mono);
+      color: #fff;
+    }
+    .roi-sub span {
+      font-size: 12.5px;
+      color: #94a3b8;
+    }
+    .roi-footnote {
+      font-size: 12px;
+      color: #94a3b8;
+      border-top: 1px dashed #334155;
+      padding-top: 14px;
+    }
+
+    /* Pricing */
+    .billing-toggle-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: #fff;
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 5px;
+      margin-bottom: 32px;
+    }
+    .toggle-btn {
+      border: none;
+      background: transparent;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      cursor: pointer;
+    }
+    .toggle-btn.active {
+      background: var(--ink);
+      color: #fff;
+    }
+    .save-chip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      background: var(--brand-soft);
+      color: var(--brand);
+      border: 1px solid var(--brand-border);
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-left: 6px;
+    }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .price-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .price-card.featured {
+      border: 2px solid var(--brand);
+      box-shadow: 0 12px 28px -10px rgba(15, 118, 110, 0.18);
+    }
+    .tier-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .tier-name {
+      font-weight: 700;
+      font-size: 18px;
+    }
+    .tier-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--brand);
+      background: var(--brand-soft);
+      border: 1px solid var(--brand-border);
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+    .price-amount {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .price-num {
+      font-size: 40px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+    .price-period {
+      color: var(--ink-muted);
+      font-size: 14px;
+    }
+    .price-note {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      min-height: 18px;
+    }
+    .price-list {
+      list-style: none;
+      padding: 14px 0 0;
+      margin: 0;
+      border-top: 1px solid var(--border);
+      display: grid;
+      gap: 9px;
+      font-size: 14px;
+      color: var(--ink-secondary);
+      flex: 1;
+    }
+    .price-list li::before {
+      content: "✓ ";
+      color: var(--brand);
+      font-weight: 700;
+    }
+
+    /* FAQ Accordion */
+    .faq-list {
+      max-width: 780px;
+      display: grid;
+      gap: 12px;
+    }
+    .faq-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .faq-q {
+      width: 100%;
+      background: none;
+      border: none;
+      padding: 18px 20px;
+      text-align: left;
+      font-family: var(--font-sans);
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--ink);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      cursor: pointer;
+    }
+    .faq-q:hover { background: var(--bg-subtle); }
+    .faq-icon {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      color: var(--brand);
+      transition: transform 0.15s ease;
+    }
+    .faq-item.open .faq-icon { transform: rotate(45deg); }
+    .faq-a {
+      display: none;
+      padding: 0 20px 18px;
+      font-size: 14.5px;
+      color: var(--ink-secondary);
+    }
+    .faq-item.open .faq-a { display: block; }
+
+    /* Toast feedback for sample CTA */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--bg-dark);
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 13.5px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: all 0.2s ease;
+      z-index: 60;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    footer {
+      padding: 32px 0;
+      font-size: 13.5px;
+      color: var(--ink-muted);
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    @media (max-width: 920px) {
+      .hero-grid, .roi-wrap, .features-grid, .pricing-grid {
+        grid-template-columns: 1fr;
+      }
+      .nav-menu {
+        display: none;
+        position: absolute;
+        top: 66px;
+        left: 0;
+        right: 0;
+        background: #fff;
+        border-bottom: 1px solid var(--border);
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 16px 24px;
+        gap: 14px;
+      }
+      .nav-menu.open { display: flex; }
+      .menu-toggle { display: inline-flex; }
+      .nav-actions .btn-outline { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="demo-banner">
+    <div class="container demo-banner-inner">
+      <div class="demo-banner-left">
+        <span class="demo-tag">Sample Build · Interactive Demo</span>
+        <span>Fictional B2B SaaS landing page built by QuietShip Studio to demonstrate responsive UI, pricing switches, and live ROI calculators.</span>
+      </div>
+      <a href="../../index.html" class="back-link">← Back to Portfolio Hub</a>
+    </div>
+  </div>
+
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#top" class="logo">
+        <span class="logo-icon">PF</span>
+        <span>PulseFlow</span>
+      </a>
+      <nav class="nav-menu" id="navMenu" aria-label="PulseFlow sections">
+        <a href="#features">Features</a>
+        <a href="#roi">ROI Calculator</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="nav-actions">
+        <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false">Menu</button>
+        <a href="#roi" class="btn btn-outline">Estimate Savings</a>
+        <button type="button" class="btn btn-brand demo-cta">Start 14-Day Trial</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="hero-badge">Built for Performance &amp; Retainer Agencies</div>
+          <h1>Automated weekly client reporting without Friday spreadsheet chaos.</h1>
+          <p>
+            PulseFlow connects your clients' ad accounts, analytics, and CRM pipelines into clean, white-label Monday morning executive briefs—generated automatically on schedule.
+          </p>
+          <div class="hero-actions">
+            <button type="button" class="btn btn-brand demo-cta">Launch Sample Workspace →</button>
+            <a href="#roi" class="btn btn-outline">Calculate Hours Saved</a>
+          </div>
+          <div class="hero-note">Sample Build · Interactive Demo · Zero real billing or accounts connected.</div>
+        </div>
+
+        <div class="report-card" aria-label="Automated weekly client report preview">
+          <div class="report-top">
+            <span class="report-title">Weekly Digest · Northstar Dental Group (Sample)</span>
+            <span class="status-pill">Scheduled Mon 08:00</span>
+          </div>
+          <div class="report-body">
+            <div class="kpi-grid">
+              <div class="kpi">
+                <div class="kpi-label">Qualified Leads</div>
+                <div class="kpi-val">142</div>
+                <div class="kpi-delta">+18.4% WoW</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi-label">Blended CPL</div>
+                <div class="kpi-val">$28.40</div>
+                <div class="kpi-delta">-11.2% WoW</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi-label">Pipeline Value</div>
+                <div class="kpi-val">$64.8k</div>
+                <div class="kpi-delta">+9.6% WoW</div>
+              </div>
+            </div>
+            <div class="bar-chart">
+              <div class="bar-chart-head">
+                <span>Daily Conversion Velocity (Sample Data)</span>
+                <span>GA4 + Meta + HubSpot</span>
+              </div>
+              <div class="bars" aria-hidden="true">
+                <div class="bar-col"><div class="bar" style="height:44%"></div><span class="bar-day">Mon</span></div>
+                <div class="bar-col"><div class="bar" style="height:58%"></div><span class="bar-day">Tue</span></div>
+                <div class="bar-col"><div class="bar" style="height:71%"></div><span class="bar-day">Wed</span></div>
+                <div class="bar-col"><div class="bar active" style="height:92%"></div><span class="bar-day">Thu</span></div>
+                <div class="bar-col"><div class="bar active" style="height:84%"></div><span class="bar-day">Fri</span></div>
+                <div class="bar-col"><div class="bar" style="height:38%"></div><span class="bar-day">Sat</span></div>
+                <div class="bar-col"><div class="bar" style="height:49%"></div><span class="bar-day">Sun</span></div>
+              </div>
+            </div>
+            <div class="report-foot">
+              <span>PDF + Live Share Link + Slack Summary</span>
+              <span>Auto-verified · 0 manual edits</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="kicker">Core Architecture</div>
+          <h2>Everything an account team needs to stop copying CSVs</h2>
+          <p>Replace fragile slide decks and manual screenshots with deterministic scheduled digests.</p>
+        </div>
+        <div class="features-grid">
+          <article class="feature-card">
+            <div class="feature-icon">01</div>
+            <h3>Direct API Connectors</h3>
+            <p>Pull normalized metrics from Google Ads, Meta Ads, GA4, Stripe, and HubSpot into one consistent weekly schema.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon">02</div>
+            <h3>White-Label Executive PDFs</h3>
+            <p>Deliver clean branded links and printable PDF summaries under your custom agency domain with zero third-party watermarks.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon">03</div>
+            <h3>Spend &amp; Pacing Anomaly Alerts</h3>
+            <p>Flag sudden CPL spikes or broken conversion pixels in Slack before a client ever notices them on a Monday morning call.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="roi" class="section section-subtle">
+      <div class="container">
+        <div class="section-head">
+          <div class="kicker">Interactive ROI Calculator</div>
+          <h2>See how much reporting time your agency reclaims</h2>
+          <p>Adjust your client count, manual reporting hours, and blended team rate to compute real-time savings.</p>
+        </div>
+
+        <div class="roi-wrap">
+          <div class="roi-controls">
+            <div class="slider-group">
+              <label for="clientsRange">
+                <span>Active retainer clients</span>
+                <span class="slider-val" id="clientsVal">15 clients</span>
+              </label>
+              <input id="clientsRange" type="range" min="3" max="80" step="1" value="15">
+              <div class="slider-hints"><span>3</span><span>40</span><span>80</span></div>
+            </div>
+
+            <div class="slider-group">
+              <label for="hoursRange">
+                <span>Manual reporting hours / client / month</span>
+                <span class="slider-val" id="hoursVal">2.5 hrs</span>
+              </label>
+              <input id="hoursRange" type="range" min="0.5" max="8" step="0.5" value="2.5">
+              <div class="slider-hints"><span>0.5h</span><span>4.0h</span><span>8.0h</span></div>
+            </div>
+
+            <div class="slider-group">
+              <label for="rateRange">
+                <span>Blended account manager hourly cost</span>
+                <span class="slider-val" id="rateVal">$65 / hr</span>
+              </label>
+              <input id="rateRange" type="range" min="25" max="150" step="5" value="65">
+              <div class="slider-hints"><span>$25</span><span>$85</span><span>$150</span></div>
+            </div>
+          </div>
+
+          <div class="roi-output" aria-live="polite">
+            <div>
+              <div class="roi-primary-label">Estimated Annual Labor Savings (85% Automated)</div>
+              <div class="roi-primary-num" id="annualSavings">$24,863</div>
+            </div>
+            <div class="roi-sub-grid">
+              <div class="roi-sub">
+                <strong id="hoursSavedMonth">31.9 hrs</strong>
+                <span>Hours reclaimed / month</span>
+              </div>
+              <div class="roi-sub">
+                <strong id="netAnnualRoi">$23,915</strong>
+                <span>Net savings after Growth plan</span>
+              </div>
+              <div class="roi-sub">
+                <strong id="paybackDays">2 days</strong>
+                <span>Estimated monthly payback</span>
+              </div>
+              <div class="roi-sub">
+                <strong id="reportsPerYear">780</strong>
+                <span>Weekly digests automated / yr</span>
+              </div>
+            </div>
+            <div class="roi-footnote">
+              Formula assumes 85% reduction in manual aggregation/formatting time compared against Growth Annual plan ($79/mo).
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="kicker">Transparent Pricing</div>
+          <h2>Flat agency pricing with unlimited team seats</h2>
+          <p>Switch between monthly flexibility and annual billing to preview real-time pricing updates.</p>
+        </div>
+
+        <div class="billing-toggle-wrap" role="group" aria-label="Billing frequency">
+          <button type="button" class="toggle-btn" id="btnMonthly" data-billing="monthly">Monthly</button>
+          <button type="button" class="toggle-btn active" id="btnAnnual" data-billing="annual">
+            Annual <span class="save-chip">Save 20%</span>
+          </button>
+        </div>
+
+        <div class="pricing-grid">
+          <article class="price-card">
+            <div class="tier-head">
+              <span class="tier-name">Solo</span>
+            </div>
+            <div class="price-amount">
+              <span class="price-num" data-monthly="49" data-annual="39">$39</span>
+              <span class="price-period">/ month</span>
+            </div>
+            <div class="price-note" data-monthly-note="Billed monthly · cancel anytime" data-annual-note="Billed $468 annually">Billed $468 annually</div>
+            <ul class="price-list">
+              <li>Up to 10 client workspaces</li>
+              <li>Weekly email + shareable link digests</li>
+              <li>GA4, Meta Ads &amp; Google Ads sync</li>
+              <li>Email support</li>
+            </ul>
+            <button type="button" class="btn btn-outline demo-cta">Select Solo</button>
+          </article>
+
+          <article class="price-card featured">
+            <div class="tier-head">
+              <span class="tier-name">Agency Growth</span>
+              <span class="tier-badge">Most Popular</span>
+            </div>
+            <div class="price-amount">
+              <span class="price-num" data-monthly="99" data-annual="79">$79</span>
+              <span class="price-period">/ month</span>
+            </div>
+            <div class="price-note" data-monthly-note="Billed monthly · cancel anytime" data-annual-note="Billed $948 annually">Billed $948 annually</div>
+            <ul class="price-list">
+              <li>Up to 35 client workspaces</li>
+              <li>Custom domain white-label portal &amp; PDF</li>
+              <li>Slack anomaly alerts &amp; CRM connectors</li>
+              <li>Unlimited agency seats</li>
+            </ul>
+            <button type="button" class="btn btn-brand demo-cta">Start Growth Trial</button>
+          </article>
+
+          <article class="price-card">
+            <div class="tier-head">
+              <span class="tier-name">Scale</span>
+            </div>
+            <div class="price-amount">
+              <span class="price-num" data-monthly="229" data-annual="183">$183</span>
+              <span class="price-period">/ month</span>
+            </div>
+            <div class="price-note" data-monthly-note="Billed monthly · cancel anytime" data-annual-note="Billed $2,196 annually">Billed $2,196 annually</div>
+            <ul class="price-list">
+              <li>Unlimited client workspaces</li>
+              <li>Custom webhook &amp; BigQuery exports</li>
+              <li>Approval staging before client send</li>
+              <li>Priority async engineering support</li>
+            </ul>
+            <button type="button" class="btn btn-dark demo-cta">Contact for Scale</button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="section section-subtle">
+      <div class="container">
+        <div class="section-head">
+          <div class="kicker">FAQ</div>
+          <h2>Common questions about PulseFlow</h2>
+        </div>
+        <div class="faq-list">
+          <div class="faq-item open">
+            <button type="button" class="faq-q" aria-expanded="true">
+              <span>How long does onboarding a new client workspace take?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-a">
+              Connect read-only OAuth credentials for ad platforms and analytics, pick a report template, and schedule your Monday send window. Most workspaces are configured in under five minutes.
+            </div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-q" aria-expanded="false">
+              <span>Can we review a digest before it reaches the client?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-a">
+              Yes. You can enable a Friday afternoon internal preview in Slack or email so account managers can add a 3-bullet commentary note before Monday morning delivery.
+            </div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-q" aria-expanded="false">
+              <span>Does PulseFlow brand the client portal or PDFs?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-a">
+              On Agency Growth and Scale tiers, reports render under your agency's custom subdomain (e.g., reports.youragency.com) with your logo, colors, and reply-to sender address.
+            </div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-q" aria-expanded="false">
+              <span>Is this a live SaaS product or a portfolio sample build?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-a">
+              This page is an interactive Sample Build created by QuietShip Studio to showcase production-ready landing page craftsmanship, responsive layout engineering, and vanilla JS interactivity.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>PulseFlow (Fictional B2B SaaS Sample Build) · Zero build tools · Pure HTML/CSS/JS</span>
+      <a href="../../index.html" class="back-link" style="color: var(--brand);">← Return to QuietShip Studio Portfolio</a>
+    </div>
+  </footer>
+
+  <div class="toast" id="demoToast" role="status" aria-live="polite">
+    Sample Build Demo — CTA click captured! No real form or payment is triggered.
+  </div>
+
+  <script>
+    (function () {
+      // Mobile nav
+      const menuToggle = document.getElementById('menuToggle');
+      const navMenu = document.getElementById('navMenu');
+      menuToggle.addEventListener('click', () => {
+        const isOpen = navMenu.classList.toggle('open');
+        menuToggle.setAttribute('aria-expanded', String(isOpen));
+      });
+
+      // Live ROI calculator
+      const clientsRange = document.getElementById('clientsRange');
+      const hoursRange = document.getElementById('hoursRange');
+      const rateRange = document.getElementById('rateRange');
+
+      const clientsVal = document.getElementById('clientsVal');
+      const hoursVal = document.getElementById('hoursVal');
+      const rateVal = document.getElementById('rateVal');
+
+      const annualSavingsEl = document.getElementById('annualSavings');
+      const hoursSavedMonthEl = document.getElementById('hoursSavedMonth');
+      const netAnnualRoiEl = document.getElementById('netAnnualRoi');
+      const paybackDaysEl = document.getElementById('paybackDays');
+      const reportsPerYearEl = document.getElementById('reportsPerYear');
+
+      function updateROI() {
+        const clients = Number(clientsRange.value);
+        const hrsPerClient = Number(hoursRange.value);
+        const hourlyRate = Number(rateRange.value);
+        const automationRate = 0.85;
+        const annualPlanCost = 79 * 12; // $948
+
+        clientsVal.textContent = clients + ' clients';
+        hoursVal.textContent = hrsPerClient.toFixed(1) + ' hrs';
+        rateVal.textContent = '$' + hourlyRate + ' / hr';
+
+        const savedHoursPerMonth = clients * hrsPerClient * automationRate;
+        const monthlySavings = savedHoursPerMonth * hourlyRate;
+        const annualSavings = monthlySavings * 12;
+        const netSavings = Math.max(0, annualSavings - annualPlanCost);
+        const paybackDays = monthlySavings > 0 ? Math.max(1, Math.ceil((79 / monthlySavings) * 30)) : 30;
+        const annualReports = clients * 52;
+
+        annualSavingsEl.textContent = '$' + Math.round(annualSavings).toLocaleString('en-US');
+        hoursSavedMonthEl.textContent = savedHoursPerMonth.toFixed(1) + ' hrs';
+        netAnnualRoiEl.textContent = '$' + Math.round(netSavings).toLocaleString('en-US');
+        paybackDaysEl.textContent = paybackDays + (paybackDays === 1 ? ' day' : ' days');
+        reportsPerYearEl.textContent = annualReports.toLocaleString('en-US');
+      }
+
+      [clientsRange, hoursRange, rateRange].forEach((el) => {
+        el.addEventListener('input', updateROI);
+      });
+      updateROI();
+
+      // Monthly / Annual Pricing Toggle
+      const toggleButtons = document.querySelectorAll('.toggle-btn');
+      const priceNums = document.querySelectorAll('.price-num');
+      const priceNotes = document.querySelectorAll('.price-note');
+
+      function setBilling(mode) {
+        toggleButtons.forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.billing === mode);
+        });
+        priceNums.forEach((el) => {
+          el.textContent = '$' + el.dataset[mode];
+        });
+        priceNotes.forEach((el) => {
+          el.textContent = el.dataset[mode + 'Note'];
+        });
+      }
+
+      toggleButtons.forEach((btn) => {
+        btn.addEventListener('click', () => setBilling(btn.dataset.billing));
+      });
+
+      // FAQ Accordion
+      const faqItems = document.querySelectorAll('.faq-item');
+      faqItems.forEach((item) => {
+        const trigger = item.querySelector('.faq-q');
+        trigger.addEventListener('click', () => {
+          const willOpen = !item.classList.contains('open');
+          faqItems.forEach((other) => {
+            other.classList.remove('open');
+            other.querySelector('.faq-q').setAttribute('aria-expanded', 'false');
+          });
+          if (willOpen) {
+            item.classList.add('open');
+            trigger.setAttribute('aria-expanded', 'true');
+          }
+        });
+      });
+
+      // Sample CTA toast
+      const toast = document.getElementById('demoToast');
+      let toastTimer;
+      document.querySelectorAll('.demo-cta').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          toast.classList.add('show');
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => toast.classList.remove('show'), 2800);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

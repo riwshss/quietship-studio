@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "PageSnap Lead Clipper",
+  "version": "1.0.0",
+  "description": "One-click Manifest V3 lead clipper that extracts page title, URL, and contact email from the active tab, tags prospects, and exports CSV/JSON.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage"
+  ],
+  "action": {
+    "default_title": "PageSnap Lead Clipper",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icon16.png",
+      "48": "icon48.png",
+      "128": "icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  }
+}

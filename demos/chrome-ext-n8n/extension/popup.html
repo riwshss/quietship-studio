@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>PageSnap Lead Clipper</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="ext-header">
+    <div class="ext-brand">
+      <span class="ext-logo">PS</span>
+      <div>
+        <div class="ext-title">PageSnap Clipper</div>
+        <div class="ext-sub">Manifest V3 · Local Storage</div>
+      </div>
+    </div>
+    <span class="ext-count" id="leadCount">0 saved</span>
+  </header>
+
+  <section class="ext-panel">
+    <div class="field-row">
+      <label for="tagSelect">Assign Tag</label>
+      <select id="tagSelect">
+        <option value="Hot Lead">Hot Lead</option>
+        <option value="Agency">Agency</option>
+        <option value="SaaS">SaaS</option>
+        <option value="Follow-Up">Follow-Up</option>
+      </select>
+    </div>
+    <button type="button" class="btn-primary" id="clipBtn">+ Clip Active Tab</button>
+    <div class="status-msg" id="statusMsg" role="status">Ready to extract page title, URL &amp; email.</div>
+  </section>
+
+  <section class="ext-list-wrap">
+    <div class="list-head">
+      <span>Saved Clips</span>
+      <button type="button" class="link-btn" id="clearBtn">Clear all</button>
+    </div>
+    <ul class="lead-list" id="leadList"></ul>
+  </section>
+
+  <footer class="ext-footer">
+    <button type="button" class="btn-secondary" id="exportCsvBtn">Export CSV</button>
+    <button type="button" class="btn-secondary" id="exportJsonBtn">Export JSON</button>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>

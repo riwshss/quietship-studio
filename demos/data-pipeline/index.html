@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Python Lead Cleaning &amp; ETL Pipeline Workbench (Sample Build)</title>
+  <meta name="description" content="Interactive Sample Build demonstrating Python CSV lead deduplication, phone/email standardization, audit stats, CSV download, and real Python 3 stdlib source code.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #fafaf9;
+      --surface: #ffffff;
+      --subtle: #f4f4f2;
+      --dark: #0f172a;
+      --code-bg: #0b1120;
+      --ink: #0f172a;
+      --ink-sec: #475569;
+      --ink-muted: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --accent: #059669;
+      --accent-hover: #047857;
+      --accent-soft: #ecfdf5;
+      --accent-border: #a7f3d0;
+      --warn-bg: #fffbeb;
+      --warn-ink: #b45309;
+      --warn-border: #fde68a;
+      --err-bg: #fef2f2;
+      --err-ink: #b91c1c;
+      --err-border: #fecaca;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+
+    .topbar {
+      background: var(--dark);
+      color: #e2e8f0;
+      font-size: 13px;
+      border-bottom: 1px solid #1e293b;
+    }
+    .topbar-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+    }
+    .badge-sample {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: rgba(251, 191, 36, 0.16);
+      color: #fcd34d;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+    .back-link {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #34d399;
+      font-weight: 600;
+    }
+    .back-link:hover { text-decoration: underline; }
+
+    .page-head {
+      padding: 40px 0 28px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .page-head-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+    }
+    .kicker {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-hover);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 8px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(26px, 3.2vw, 36px);
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+    .lead {
+      margin: 0;
+      color: var(--ink-sec);
+      max-width: 680px;
+      font-size: 15.5px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .btn-accent:hover { background: var(--accent-hover); }
+    .btn-dark {
+      background: var(--dark);
+      color: #fff;
+      border-color: var(--dark);
+    }
+    .btn-dark:hover { background: #1e293b; }
+    .btn-outline {
+      background: #fff;
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+    .btn-outline:hover { background: var(--subtle); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .main-wrap {
+      padding: 28px 0 60px;
+      display: grid;
+      gap: 24px;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .stat-card.highlight {
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+    }
+    .stat-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .stat-value {
+      font-family: var(--font-mono);
+      font-size: 26px;
+      font-weight: 700;
+      margin-top: 4px;
+      color: var(--ink);
+    }
+    .stat-card.highlight .stat-value { color: var(--accent-hover); }
+
+    /* Panel */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      background: var(--subtle);
+      border-bottom: 1px solid var(--border);
+    }
+    .panel-title {
+      font-weight: 700;
+      font-size: 14.5px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .tab-btn {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-sec);
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border-strong);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+    }
+
+    /* Tables */
+    .table-scroll {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      white-space: nowrap;
+    }
+    th {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      background: #fafafa;
+    }
+    td.mono {
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+    .pill {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 4px;
+      margin-right: 4px;
+    }
+    .pill-ok { background: var(--accent-soft); color: var(--accent-hover); border: 1px solid var(--accent-border); }
+    .pill-warn { background: var(--warn-bg); color: var(--warn-ink); border: 1px solid var(--warn-border); }
+    .pill-err { background: var(--err-bg); color: var(--err-ink); border: 1px solid var(--err-border); }
+
+    /* Raw CSV Editor */
+    .csv-editor-wrap {
+      padding: 16px 18px;
+    }
+    textarea.csv-input {
+      width: 100%;
+      min-height: 220px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.55;
+      padding: 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--ink);
+      resize: vertical;
+    }
+
+    /* Code Viewer */
+    details.code-details {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    details.code-details summary {
+      padding: 15px 18px;
+      background: var(--dark);
+      color: #f8fafc;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      list-style: none;
+    }
+    details.code-details summary::-webkit-details-marker { display: none; }
+    .code-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 18px;
+      background: #111827;
+      border-bottom: 1px solid #1f2937;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    pre.code-block {
+      margin: 0;
+      padding: 18px;
+      background: var(--code-bg);
+      color: #e2e8f0;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.6;
+      overflow-x: auto;
+    }
+
+    .json-box {
+      margin: 0;
+      padding: 18px;
+      background: var(--code-bg);
+      color: #a7f3d0;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.6;
+      overflow-x: auto;
+    }
+
+    .hidden { display: none; }
+
+    @media (max-width: 960px) {
+      .stats-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 600px) {
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="container topbar-inner">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span class="badge-sample">Sample Build · Interactive Demo</span>
+        <span>Python 3 Standard-Library Lead ETL Pipeline — live browser runner + real downloadable script.</span>
+      </div>
+      <a href="../../index.html" class="back-link">← Back to Portfolio Hub</a>
+    </div>
+  </div>
+
+  <header class="page-head">
+    <div class="container page-head-row">
+      <div>
+        <div class="kicker">Demo 02 · Python Automation &amp; Data Cleaning</div>
+        <h1>Messy Lead CSV Cleaning Workbench</h1>
+        <p class="lead">
+          Inspect a realistic messy lead sheet (duplicates, mixed-case emails, erratic phone formats, empty lines, and trailing spaces), run deterministic normalization live, and download the cleaned CSV or real <code>clean_leads.py</code> script.
+        </p>
+      </div>
+      <div class="toolbar">
+        <button type="button" class="btn btn-accent" id="runBtn">▶ Run Cleaning Pipeline</button>
+        <button type="button" class="btn btn-dark" id="downloadCsvBtn" disabled>↓ Download Cleaned CSV</button>
+        <button type="button" class="btn btn-outline" id="resetBtn">Reset Sample CSV</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-wrap">
+    <!-- Audit KPIs -->
+    <section class="stats-grid" aria-label="Cleaning summary statistics">
+      <div class="stat-card">
+        <div class="stat-label">Raw Rows</div>
+        <div class="stat-value" id="statRaw">18</div>
+      </div>
+      <div class="stat-card highlight">
+        <div class="stat-label">Clean Output</div>
+        <div class="stat-value" id="statClean">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Duplicates Merged</div>
+        <div class="stat-value" id="statDupes">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Invalid Dropped</div>
+        <div class="stat-value" id="statDropped">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Phones Standardized</div>
+        <div class="stat-value" id="statPhones">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Emails Normalized</div>
+        <div class="stat-value" id="statEmails">—</div>
+      </div>
+    </section>
+
+    <!-- Interactive Workbench Tabs -->
+    <section class="panel">
+      <div class="panel-head">
+        <div class="panel-title">
+          <span id="panelStatusTitle">Dataset Inspector</span>
+        </div>
+        <div class="tabs" role="tablist">
+          <button type="button" class="tab-btn active" data-tab="rawTable">Before: Raw Messy Table</button>
+          <button type="button" class="tab-btn" data-tab="cleanTable">After: Cleaned Output</button>
+          <button type="button" class="tab-btn" data-tab="rawCsv">Edit Raw CSV</button>
+          <button type="button" class="tab-btn" data-tab="jsonReport">Audit Report (JSON)</button>
+        </div>
+      </div>
+
+      <!-- Raw Table View -->
+      <div id="tab-rawTable" class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>full_name</th>
+              <th>email</th>
+              <th>phone</th>
+              <th>company</th>
+              <th>source</th>
+              <th>Detected Issues</th>
+            </tr>
+          </thead>
+          <tbody id="rawTableBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Cleaned Table View -->
+      <div id="tab-cleanTable" class="table-scroll hidden">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>full_name</th>
+              <th>email</th>
+              <th>phone</th>
+              <th>company</th>
+              <th>source</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="cleanTableBody">
+            <tr><td colspan="7" style="color:var(--ink-muted);padding:24px;">Click <strong>Run Cleaning Pipeline</strong> above to inspect cleaned records.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Raw CSV Editor -->
+      <div id="tab-rawCsv" class="csv-editor-wrap hidden">
+        <p style="margin:0 0 10px;font-size:13.5px;color:var(--ink-sec);">
+          Paste your own CSV rows below (headers: <code>full_name,email,phone,company,source</code>) and click <strong>Run Cleaning Pipeline</strong> to test live.
+        </p>
+        <textarea id="csvEditor" class="csv-input" spellcheck="false" aria-label="Raw CSV editor"></textarea>
+      </div>
+
+      <!-- JSON Report View -->
+      <div id="tab-jsonReport" class="hidden">
+        <pre class="json-box" id="jsonReportPre">Run the pipeline to generate the JSON audit report.</pre>
+      </div>
+    </section>
+
+    <!-- Python Source Viewer -->
+    <details class="code-details">
+      <summary>
+        <span>Inspect Deliverable Python Source — <code>clean_leads.py</code> (Python 3 Stdlib Only · Zero External Dependencies)</span>
+        <span style="font-family:var(--font-mono);font-size:12px;color:#34d399;">Click to Expand / Collapse</span>
+      </summary>
+      <div class="code-bar">
+        <span>CLI usage: python clean_leads.py --input sample_messy_leads.csv --output cleaned_leads.csv</span>
+        <div style="display:flex;gap:8px;">
+          <a href="./clean_leads.py" download class="btn btn-outline" style="padding:4px 10px;font-size:12px;">Download .py</a>
+          <a href="./sample_messy_leads.csv" download class="btn btn-outline" style="padding:4px 10px;font-size:12px;">Download Sample .csv</a>
+          <button type="button" id="copyPyBtn" class="btn btn-accent" style="padding:4px 10px;font-size:12px;">Copy Python Code</button>
+        </div>
+      </div>
+      <pre class="code-block" id="pythonSourceCode">#!/usr/bin/env python3
+"""Lead CSV Cleaning &amp; Deduplication Pipeline (Python 3 Standard Library Only)."""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import re
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Dict, List, Tuple
+
+EMAIL_RE = re.compile(r"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$")
+WHITESPACE_RE = re.compile(r"\s+")
+DIGITS_RE = re.compile(r"\D+")
+
+OUTPUT_FIELDS = ["full_name", "email", "phone", "company", "source"]
+
+
+def collapse_spaces(value: str) -&gt; str:
+    return WHITESPACE_RE.sub(" ", (value or "").strip())
+
+
+def normalize_name(raw: str) -&gt; str:
+    cleaned = collapse_spaces(raw)
+    if not cleaned:
+        return ""
+    tokens = []
+    for token in cleaned.split(" "):
+        if "'" in token:
+            parts = token.split("'")
+            tokens.append("'".join(p.capitalize() if p else "" for p in parts))
+        else:
+            tokens.append(token.capitalize())
+    return " ".join(tokens)
+
+
+def normalize_company(raw: str) -&gt; str:
+    cleaned = collapse_spaces(raw)
+    if not cleaned:
+        return ""
+    if cleaned.islower():
+        return " ".join(
+            word.upper() if word.rstrip(".") in {"hq", "llc", "io"} else word.capitalize()
+            for word in cleaned.split(" ")
+        )
+    return cleaned
+
+
+def normalize_email(raw: str) -&gt; Tuple[str, bool]:
+    cleaned = collapse_spaces(raw).lower()
+    if not cleaned or not EMAIL_RE.match(cleaned):
+        return "", False
+    return cleaned, True
+
+
+def normalize_phone(raw: str) -&gt; Tuple[str, str]:
+    cleaned = collapse_spaces(raw)
+    if not cleaned:
+        return "", "empty"
+    digits = DIGITS_RE.sub("", cleaned)
+    if len(digits) == 11 and digits.startswith("1"):
+        digits = digits[1:]
+    if len(digits) == 10:
+        formatted = f"+1-{digits[0:3]}-{digits[3:6]}-{digits[6:10]}"
+        status = "unchanged" if formatted == cleaned else "normalized"
+        return formatted, status
+    return "", "invalid"
+
+
+def clean_leads(input_path: Path) -&gt; Tuple[List[Dict[str, str]], Dict[str, object]]:
+    with input_path.open("r", encoding="utf-8-sig", newline="") as fh:
+        raw_rows = list(csv.DictReader(fh))
+
+    deduped: Dict[str, Dict[str, str]] = {}
+    stats = {
+        "input_file": input_path.name,
+        "processed_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "raw_rows": len(raw_rows),
+        "clean_rows": 0,
+        "duplicates_merged": 0,
+        "dropped_blank_rows": 0,
+        "dropped_invalid_email": 0,
+        "emails_standardized": 0,
+        "phones_normalized": 0,
+        "invalid_phones_cleared": 0,
+        "names_standardized": 0,
+    }
+
+    for row in raw_rows:
+        if not any(collapse_spaces(v) for v in row.values()):
+            stats["dropped_blank_rows"] += 1
+            continue
+        raw_email = row.get("email", "")
+        email, is_valid_email = normalize_email(raw_email)
+        if not is_valid_email:
+            stats["dropped_invalid_email"] += 1
+            continue
+        if email != raw_email:
+            stats["emails_standardized"] += 1
+
+        raw_name = row.get("full_name", "")
+        full_name = normalize_name(raw_name)
+        if full_name and full_name != raw_name:
+            stats["names_standardized"] += 1
+
+        raw_phone = row.get("phone", "")
+        phone, phone_status = normalize_phone(raw_phone)
+        if phone_status == "normalized":
+            stats["phones_normalized"] += 1
+        elif phone_status == "invalid":
+            stats["invalid_phones_cleared"] += 1
+
+        record = {
+            "full_name": full_name,
+            "email": email,
+            "phone": phone,
+            "company": normalize_company(row.get("company", "")),
+            "source": collapse_spaces(row.get("source", "")).lower(),
+        }
+
+        if email in deduped:
+            stats["duplicates_merged"] += 1
+            existing = deduped[email]
+            for field in ("full_name", "phone", "company", "source"):
+                if not existing[field] and record[field]:
+                    existing[field] = record[field]
+        else:
+            deduped[email] = record
+
+    cleaned_list = list(deduped.values())
+    stats["clean_rows"] = len(cleaned_list)
+    return cleaned_list, stats</pre>
+    </details>
+  </main>
+
+  <script>
+    (function () {
+      const SAMPLE_CSV = `full_name,email,phone,company,source
+"  ALICE   chen ","  ALICE.CHEN@AcmeLabs.IO ","(415) 555.0192","  acme labs inc. ","linkedin"
+"marcus vance","Marcus.Vance@NorthstarHQ.com","+1 212-555-0148","Northstar HQ","webinar"
+"Alice Chen","alice.chen@acmelabs.io","4155550192","Acme Labs Inc.","csv_import"
+"  priya  NAIR","priya.nair@kestrelops.co","1-646-555-0134","  Kestrel Ops ","inbound"
+"Bad Row Missing Email","","(310) 555-0181","Ghost Corp","scraper"
+"david KIM","DAVID.KIM@VERDANT.DEV","312.555.0177","","referral"
+"David Kim","david.kim@verdant.dev","(312) 555-0177","Verdant Dev","referral"
+"  elena rodriguez ","elena@solaris-agency.com","  +1 (512) 555 0163 ","Solaris Agency","webinar"
+"Broken Email Lead","not-an-email-address","4085550122","Test Co","scraper"
+"  TOMASZ  kowalski","Tomasz@BalticCloud.io","999-bad-num","Baltic Cloud","outbound"
+"hannah O'Connor","  hannah.oconnor@harborhealth.org","(617) 555-0155","Harbor Health","inbound"
+"MARCUS VANCE","marcus.vance@northstarhq.com","","Northstar HQ","newsletter"
+"  kenji sato ","KENJI.SATO@PIXELFORGE.JP","(206) 555.0119","  PixelForge Studio ","linkedin"
+"rachel   green","rachel.green@brightledger.co","","BrightLedger","webinar"
+"  omar farooq ","Omar.Farooq@RelayGrid.io","1 (718) 555-0140","RelayGrid","inbound"
+"Omar Farooq","omar.farooq@relaygrid.io","7185550140","RelayGrid","outbound"
+"sophia   lindqvist","sophia@nordicmetrics.se","(415) 555-0108","Nordic Metrics","referral"
+"   ","   ","","",""`;
+
+      const EMAIL_RE = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+      const FIELDS = ['full_name', 'email', 'phone', 'company', 'source'];
+
+      const csvEditor = document.getElementById('csvEditor');
+      const rawTableBody = document.getElementById('rawTableBody');
+      const cleanTableBody = document.getElementById('cleanTableBody');
+      const jsonReportPre = document.getElementById('jsonReportPre');
+      const runBtn = document.getElementById('runBtn');
+      const downloadCsvBtn = document.getElementById('downloadCsvBtn');
+      const resetBtn = document.getElementById('resetBtn');
+      const copyPyBtn = document.getElementById('copyPyBtn');
+
+      let lastCleanedRows = [];
+      let lastStats = null;
+
+      function parseCSV(text) {
+        const rows = [];
+        let row = [];
+        let field = '';
+        let inQuotes = false;
+
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          const next = text[i + 1];
+          if (inQuotes) {
+            if (ch === '"' && next === '"') {
+              field += '"';
+              i++;
+            } else if (ch === '"') {
+              inQuotes = false;
+            } else {
+              field += ch;
+            }
+          } else {
+            if (ch === '"') {
+              inQuotes = true;
+            } else if (ch === ',') {
+              row.push(field);
+              field = '';
+            } else if (ch === '\r' && next === '\n') {
+              row.push(field);
+              rows.push(row);
+              row = [];
+              field = '';
+              i++;
+            } else if (ch === '\n') {
+              row.push(field);
+              rows.push(row);
+              row = [];
+              field = '';
+            } else {
+              field += ch;
+            }
+          }
+        }
+        if (field.length > 0 || row.length > 0) {
+          row.push(field);
+          rows.push(row);
+        }
+        if (rows.length < 2) return [];
+        const headers = rows[0].map((h) => h.trim());
+        return rows.slice(1).map((vals) => {
+          const obj = {};
+          headers.forEach((h, idx) => {
+            obj[h] = vals[idx] !== undefined ? vals[idx] : '';
+          });
+          return obj;
+        });
+      }
+
+      function collapseSpaces(v) {
+        return String(v || '').trim().replace(/\s+/g, ' ');
+      }
+
+      function normalizeName(raw) {
+        const cleaned = collapseSpaces(raw);
+        if (!cleaned) return '';
+        return cleaned
+          .split(' ')
+          .map((token) =>
+            token.includes("'")
+              ? token
+                  .split("'")
+                  .map((p) => (p ? p[0].toUpperCase() + p.slice(1).toLowerCase() : ''))
+                  .join("'")
+              : token[0].toUpperCase() + token.slice(1).toLowerCase()
+          )
+          .join(' ');
+      }
+
+      function normalizeCompany(raw) {
+        const cleaned = collapseSpaces(raw);
+        if (!cleaned) return '';
+        if (cleaned === cleaned.toLowerCase()) {
+          return cleaned
+            .split(' ')
+            .map((w) => {
+              const bare = w.replace(/\.$/, '');
+              if (['hq', 'llc', 'io'].includes(bare)) return w.toUpperCase();
+              return w[0].toUpperCase() + w.slice(1);
+            })
+            .join(' ');
+        }
+        return cleaned;
+      }
+
+      function normalizeEmail(raw) {
+        const cleaned = collapseSpaces(raw).toLowerCase();
+        if (!cleaned || !EMAIL_RE.test(cleaned)) return { value: '', valid: false };
+        return { value: cleaned, valid: true };
+      }
+
+      function normalizePhone(raw) {
+        const cleaned = collapseSpaces(raw);
+        if (!cleaned) return { value: '', status: 'empty' };
+        let digits = cleaned.replace(/\D+/g, '');
+        if (digits.length === 11 && digits.startsWith('1')) digits = digits.slice(1);
+        if (digits.length === 10) {
+          const formatted = `+1-${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6, 10)}`;
+          return { value: formatted, status: formatted === cleaned ? 'unchanged' : 'normalized' };
+        }
+        return { value: '', status: 'invalid' };
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      function renderRawTable(rows) {
+        const seen = new Set();
+        rawTableBody.innerHTML = rows
+          .map((r, idx) => {
+            const issues = [];
+            const allBlank = !Object.values(r).some((v) => collapseSpaces(v));
+            if (allBlank) {
+              issues.push('<span class="pill pill-err">blank row</span>');
+            } else {
+              const em = normalizeEmail(r.email);
+              if (!em.valid) {
+                issues.push('<span class="pill pill-err">invalid email</span>');
+              } else {
+                if (seen.has(em.value)) issues.push('<span class="pill pill-warn">duplicate</span>');
+                seen.add(em.value);
+                if (r.email !== em.value) issues.push('<span class="pill pill-warn">email casing/space</span>');
+              }
+              const ph = normalizePhone(r.phone);
+              if (ph.status === 'normalized') issues.push('<span class="pill pill-warn">phone format</span>');
+              if (ph.status === 'invalid') issues.push('<span class="pill pill-err">bad phone</span>');
+              if (normalizeName(r.full_name) !== r.full_name) {
+                issues.push('<span class="pill pill-warn">name whitespace/case</span>');
+              }
+            }
+            if (!issues.length) issues.push('<span class="pill pill-ok">clean</span>');
+            return `<tr>
+              <td class="mono">${idx + 1}</td>
+              <td>${escapeHtml(r.full_name || '—')}</td>
+              <td class="mono">${escapeHtml(r.email || '—')}</td>
+              <td class="mono">${escapeHtml(r.phone || '—')}</td>
+              <td>${escapeHtml(r.company || '—')}</td>
+              <td class="mono">${escapeHtml(r.source || '—')}</td>
+              <td>${issues.join('')}</td>
+            </tr>`;
+          })
+          .join('');
+        document.getElementById('statRaw').textContent = String(rows.length);
+      }
+
+      function runPipeline() {
+        const rawRows = parseCSV(csvEditor.value);
+        renderRawTable(rawRows);
+
+        const deduped = new Map();
+        const stats = {
+          input_file: 'sample_messy_leads.csv',
+          processed_at_utc: new Date().toISOString().replace(/\.\d{3}Z$/, 'Z'),
+          raw_rows: rawRows.length,
+          clean_rows: 0,
+          duplicates_merged: 0,
+          dropped_blank_rows: 0,
+          dropped_invalid_email: 0,
+          emails_standardized: 0,
+          phones_normalized: 0,
+          invalid_phones_cleared: 0,
+          names_standardized: 0,
+        };
+
+        for (const row of rawRows) {
+          if (!Object.values(row).some((v) => collapseSpaces(v))) {
+            stats.dropped_blank_rows++;
+            continue;
+          }
+          const em = normalizeEmail(row.email);
+          if (!em.valid) {
+            stats.dropped_invalid_email++;
+            continue;
+          }
+          if (em.value !== row.email) stats.emails_standardized++;
+
+          const fullName = normalizeName(row.full_name);
+          if (fullName && fullName !== row.full_name) stats.names_standardized++;
+
+          const ph = normalizePhone(row.phone);
+          if (ph.status === 'normalized') stats.phones_normalized++;
+          if (ph.status === 'invalid') stats.invalid_phones_cleared++;
+
+          const record = {
+            full_name: fullName,
+            email: em.value,
+            phone: ph.value,
+            company: normalizeCompany(row.company),
+            source: collapseSpaces(row.source).toLowerCase(),
+            _merged: false,
+          };
+
+          if (deduped.has(em.value)) {
+            stats.duplicates_merged++;
+            const existing = deduped.get(em.value);
+            existing._merged = true;
+            ['full_name', 'phone', 'company', 'source'].forEach((f) => {
+              if (!existing[f] && record[f]) existing[f] = record[f];
+            });
+          } else {
+            deduped.set(em.value, record);
+          }
+        }
+
+        lastCleanedRows = Array.from(deduped.values());
+        stats.clean_rows = lastCleanedRows.length;
+        lastStats = stats;
+
+        document.getElementById('statRaw').textContent = String(stats.raw_rows);
+        document.getElementById('statClean').textContent = String(stats.clean_rows);
+        document.getElementById('statDupes').textContent = String(stats.duplicates_merged);
+        document.getElementById('statDropped').textContent = String(
+          stats.dropped_blank_rows + stats.dropped_invalid_email
+        );
+        document.getElementById('statPhones').textContent = String(stats.phones_normalized);
+        document.getElementById('statEmails').textContent = String(stats.emails_standardized);
+
+        cleanTableBody.innerHTML = lastCleanedRows
+          .map(
+            (r, idx) => `<tr>
+              <td class="mono">${idx + 1}</td>
+              <td>${escapeHtml(r.full_name)}</td>
+              <td class="mono">${escapeHtml(r.email)}</td>
+              <td class="mono">${escapeHtml(r.phone || '—')}</td>
+              <td>${escapeHtml(r.company || '—')}</td>
+              <td class="mono">${escapeHtml(r.source || '—')}</td>
+              <td>${
+                r._merged
+                  ? '<span class="pill pill-ok">verified · merged dupe</span>'
+                  : '<span class="pill pill-ok">verified</span>'
+              }</td>
+            </tr>`
+          )
+          .join('');
+
+        jsonReportPre.textContent = JSON.stringify(stats, null, 2);
+        downloadCsvBtn.disabled = false;
+        switchTab('cleanTable');
+      }
+
+      function toCsvString(rows) {
+        const esc = (v) => {
+          const s = String(v || '');
+          return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+        };
+        const lines = [FIELDS.join(',')];
+        rows.forEach((r) => {
+          lines.push(FIELDS.map((f) => esc(r[f])).join(','));
+        });
+        return lines.join('\n') + '\n';
+      }
+
+      function switchTab(tabId) {
+        document.querySelectorAll('.tab-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.tab === tabId);
+        });
+        ['rawTable', 'cleanTable', 'rawCsv', 'jsonReport'].forEach((id) => {
+          document.getElementById('tab-' + id).classList.toggle('hidden', id !== tabId);
+        });
+      }
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      runBtn.addEventListener('click', runPipeline);
+
+      downloadCsvBtn.addEventListener('click', () => {
+        if (!lastCleanedRows.length) return;
+        const blob = new Blob([toCsvString(lastCleanedRows)], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'cleaned_leads.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      });
+
+      resetBtn.addEventListener('click', () => {
+        csvEditor.value = SAMPLE_CSV;
+        renderRawTable(parseCSV(SAMPLE_CSV));
+        lastCleanedRows = [];
+        lastStats = null;
+        downloadCsvBtn.disabled = true;
+        ['statClean', 'statDupes', 'statDropped', 'statPhones', 'statEmails'].forEach((id) => {
+          document.getElementById(id).textContent = '—';
+        });
+        cleanTableBody.innerHTML =
+          '<tr><td colspan="7" style="color:var(--ink-muted);padding:24px;">Click <strong>Run Cleaning Pipeline</strong> above to inspect cleaned records.</td></tr>';
+        jsonReportPre.textContent = 'Run the pipeline to generate the JSON audit report.';
+        switchTab('rawTable');
+      });
+
+      copyPyBtn.addEventListener('click', async () => {
+        const code = document.getElementById('pythonSourceCode').textContent;
+        try {
+          await navigator.clipboard.writeText(code);
+        } catch (_err) {
+          const ta = document.createElement('textarea');
+          ta.value = code;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        }
+        const orig = copyPyBtn.textContent;
+        copyPyBtn.textContent = 'Copied!';
+        setTimeout(() => (copyPyBtn.textContent = orig), 1600);
+      });
+
+      // Initialize
+      csvEditor.value = SAMPLE_CSV;
+      renderRawTable(parseCSV(SAMPLE_CSV));
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,242 @@
+{
+  "name": "AI Inbound Lead Enrichment & Priority Routing (Sample Blueprint)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "inbound-lead-enrichment",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "node-webhook-intake",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300],
+      "webhookId": "sample-inbound-lead-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json.body || $input.first().json;\nconst email = String(raw.email || '').trim().toLowerCase();\nconst domain = email.includes('@') ? email.split('@')[1] : '';\nconst fullName = String(raw.full_name || raw.name || '').trim().replace(/\\s+/g, ' ');\nconst company = String(raw.company || '').trim() || domain;\nconst message = String(raw.message || raw.notes || '').trim();\nconst source = String(raw.source || 'webhook').trim().toLowerCase();\n\nreturn [{\n  json: {\n    full_name: fullName,\n    email,\n    domain,\n    company,\n    message,\n    source,\n    received_at: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "node-normalize-lead",
+      "name": "Normalize Lead Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "resource": "chat",
+        "model": "gpt-4o-mini",
+        "prompt": {
+          "messages": [
+            {
+              "role": "system",
+              "content": "You are a B2B lead triage classifier. Return strict JSON with keys: priority_tier (HIGH, MEDIUM, or LOW), intent_category (automation, landing_page, chrome_extension, n8n_workflow, or general), summary (max 20 words), and recommended_next_step."
+            },
+            {
+              "role": "user",
+              "content": "=Lead Name: {{ $json.full_name }}\nCompany: {{ $json.company }}\nDomain: {{ $json.domain }}\nEmail: {{ $json.email }}\nMessage: {{ $json.message }}"
+            }
+          ]
+        },
+        "options": {
+          "temperature": 0.1
+        }
+      },
+      "id": "node-openai-classify",
+      "name": "OpenAI Lead Classifier",
+      "type": "n8n-nodes-base.openAi",
+      "typeVersion": 1.1,
+      "position": [700, 300],
+      "credentials": {
+        "openAiApi": {
+          "id": "REPLACE_WITH_YOUR_OPENAI_CREDENTIAL_ID",
+          "name": "OpenAI API (Placeholder)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const normalized = $('Normalize Lead Data').first().json;\nconst aiRaw = $input.first().json.message?.content || $input.first().json.text || '{}';\nlet parsed = { priority_tier: 'MEDIUM', intent_category: 'general', summary: 'Manual review recommended', recommended_next_step: 'Reply with async scope questions' };\ntry {\n  parsed = { ...parsed, ...JSON.parse(aiRaw) };\n} catch (_e) {}\n\nreturn [{\n  json: {\n    ...normalized,\n    priority_tier: String(parsed.priority_tier || 'MEDIUM').toUpperCase(),\n    intent_category: parsed.intent_category || 'general',\n    ai_summary: parsed.summary || '',\n    recommended_next_step: parsed.recommended_next_step || ''\n  }\n}];"
+      },
+      "id": "node-parse-classification",
+      "name": "Parse AI Classification",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [940, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-high-priority",
+              "leftValue": "={{ $json.priority_tier }}",
+              "rightValue": "HIGH",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "node-if-high-priority",
+      "name": "Is High Priority?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1180, 220]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_SLACK_CHANNEL_ID",
+          "mode": "id"
+        },
+        "text": "=*High-Priority Lead Received*\n• Name: {{ $json.full_name }} ({{ $json.company }})\n• Email: {{ $json.email }}\n• Category: {{ $json.intent_category }}\n• AI Summary: {{ $json.ai_summary }}\n• Next Step: {{ $json.recommended_next_step }}",
+        "otherOptions": {}
+      },
+      "id": "node-slack-alert",
+      "name": "Slack Priority Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [1440, 140],
+      "credentials": {
+        "slackApi": {
+          "id": "REPLACE_WITH_YOUR_SLACK_CREDENTIAL_ID",
+          "name": "Slack Bot Token (Placeholder)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_GOOGLE_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Leads",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Received At": "={{ $json.received_at }}",
+            "Full Name": "={{ $json.full_name }}",
+            "Email": "={{ $json.email }}",
+            "Company": "={{ $json.company }}",
+            "Priority Tier": "={{ $json.priority_tier }}",
+            "Category": "={{ $json.intent_category }}",
+            "AI Summary": "={{ $json.ai_summary }}",
+            "Next Step": "={{ $json.recommended_next_step }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "node-sheets-log",
+      "name": "Log to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.4,
+      "position": [1440, 380],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets OAuth2 (Placeholder)"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Normalize Lead Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Lead Data": {
+      "main": [
+        [
+          {
+            "node": "OpenAI Lead Classifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Lead Classifier": {
+      "main": [
+        [
+          {
+            "node": "Parse AI Classification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse AI Classification": {
+      "main": [
+        [
+          {
+            "node": "Is High Priority?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Log to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is High Priority?": {
+      "main": [
+        [
+          {
+            "node": "Slack Priority Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "versionId": "sample-v1-lead-enrichment",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    {
+      "name": "sample-build"
+    },
+    {
+      "name": "ai-enrichment"
+    }
+  ]
+}
