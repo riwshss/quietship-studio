@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Free B2B Lead CSV Cleaner — 100% Client-Side | QuietShip Studio</title>
+  <meta name="description" content="Clean, normalize, deduplicate, and backfill messy B2B lead CSV exports right in your browser. 100% client-side — your CSV never leaves your device. Free and open source.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f172a'/%3E%3Ctext x='16' y='21' font-family='monospace' font-size='13' font-weight='700' text-anchor='middle' fill='%2334d399'%3EQS%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="../../index.html" class="brand">
+        <span class="brand-mark">QS</span>
+        <span>QuietShip Studio</span>
+        <span class="brand-sub">Free B2B Utilities</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="../../index.html#services">Services</a>
+        <a href="../../index.html#demos">Interactive Demos</a>
+        <a href="./index.html" class="active">Free CSV Tool</a>
+      </nav>
+      <div class="header-actions">
+        <a href="https://github.com/riwshss/b2b-lead-csv-cleaner" class="btn btn-secondary btn-sm" target="_blank" rel="noopener noreferrer">Python CLI (GitHub)</a>
+        <a href="https://www.fiverr.com/riwshss/build-python-automation-scripts-web-scrapers-and-clean-data" class="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer">Custom Automation</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="tool-hero">
+    <div class="container tool-hero-inner">
+      <div>
+        <div class="privacy-pill">
+          <span class="privacy-dot" aria-hidden="true"></span>
+          100% Client-Side · Your CSV Never Leaves Your Browser · Free &amp; Open Source
+        </div>
+        <h1>B2B Lead CSV Cleaner &amp; Deduplicator</h1>
+        <p class="tool-lead">
+          Auto-maps messy header aliases, deduplicates by email with smart field backfill, protects international phone numbers, and filters generic role inboxes — all locally in memory with zero uploads.
+        </p>
+      </div>
+      <div class="hero-meta-strip" aria-label="Supported capabilities">
+        <span class="meta-chip">RFC 4180 + BOM Safe</span>
+        <span class="meta-chip">NANP + Intl Phones</span>
+        <span class="meta-chip">Exact CLI Parity</span>
+      </div>
+    </div>
+  </section>
+
+  <main class="container workspace">
+    <!-- Input & Controls -->
+    <section class="panel input-panel" aria-label="CSV input and cleaning controls">
+      <div class="input-grid">
+        <label class="dropzone" id="dropzone" for="csvFileInput">
+          <input type="file" id="csvFileInput" accept=".csv,text/csv">
+          <span class="dropzone-icon" aria-hidden="true">CSV</span>
+          <span class="dropzone-title">Drop a .csv file here, or click to browse</span>
+          <span class="dropzone-sub">Processed locally in your browser · UTF-8 BOM safe</span>
+          <span class="active-file-pill" id="activeFilePill">sample_messy_leads.csv (24 rows built-in)</span>
+        </label>
+
+        <div class="paste-box">
+          <div class="paste-header">
+            <div class="paste-label">
+              Or paste raw CSV data
+              <span id="inputRowHint">24 data lines</span>
+            </div>
+            <div class="paste-actions">
+              <button type="button" class="btn btn-ghost btn-xs" id="btnLoadSample">Load 24-Row Sample</button>
+              <button type="button" class="btn btn-ghost btn-xs" id="btnClear">Clear</button>
+              <button type="button" class="btn btn-accent btn-xs" id="btnCleanPaste">Clean Pasted CSV</button>
+            </div>
+          </div>
+          <textarea
+            id="csvTextarea"
+            class="csv-textarea"
+            spellcheck="false"
+            aria-label="Paste raw CSV text"
+            placeholder="Full Name,Email Address,Phone Number,Organization,Lead Source&#10;Alice Chen,ALICE@acme.example,(415) 555-0192,acme labs llc,LinkedIn"
+          ></textarea>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <div class="toggles">
+          <label class="toggle-item">
+            <input type="checkbox" id="toggleRoleEmails" checked>
+            <span>Exclude role emails</span>
+            <span class="toggle-hint">(info@, admin@, support@, sales@, noreply@…)</span>
+          </label>
+          <label class="toggle-item">
+            <input type="checkbox" id="toggleNormalize" checked>
+            <span>Normalize casing &amp; whitespace</span>
+          </label>
+        </div>
+
+        <div class="downloads-group" aria-label="Export cleaned files">
+          <button type="button" class="btn btn-primary btn-sm" id="btnDownloadClean">↓ cleaned_leads.csv</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnDownloadRejected">↓ rejected_leads.csv</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnDownloadReport">↓ audit_report.json</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Error notice -->
+    <div class="error-banner" id="errorBanner" role="alert">
+      <span id="errorText"></span>
+    </div>
+
+    <!-- Detected Column Mapping Strip -->
+    <section class="panel mapping-strip" id="mappingStrip" aria-label="Detected column mapping">
+      <span class="mapping-label">Detected Column Mapping</span>
+    </section>
+
+    <!-- 6 Metric Stat Cards -->
+    <section class="kpi-grid" aria-label="Cleaning summary metrics">
+      <article class="kpi-card">
+        <span class="kpi-label">Input Rows</span>
+        <span class="kpi-value" id="kpiRaw">0</span>
+        <span class="kpi-sub">excluding header</span>
+      </article>
+      <article class="kpi-card kpi-accent">
+        <span class="kpi-label">Clean Leads</span>
+        <span class="kpi-value" id="kpiClean">0</span>
+        <span class="kpi-sub">unique &amp; valid</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Duplicates Merged</span>
+        <span class="kpi-value" id="kpiDupes">0</span>
+        <span class="kpi-sub">by lowercase email</span>
+      </article>
+      <article class="kpi-card kpi-amber">
+        <span class="kpi-label">Fields Backfilled</span>
+        <span class="kpi-value" id="kpiBackfilled">0</span>
+        <span class="kpi-sub">from duplicate rows</span>
+      </article>
+      <article class="kpi-card kpi-amber">
+        <span class="kpi-label">Role Emails Excluded</span>
+        <span class="kpi-value" id="kpiRole">0</span>
+        <span class="kpi-sub">generic inboxes</span>
+      </article>
+      <article class="kpi-card kpi-red">
+        <span class="kpi-label">Rejected Rows</span>
+        <span class="kpi-value" id="kpiRejected">0</span>
+        <span class="kpi-sub" id="kpiRejectSub">0 blank · 0 missing · 0 invalid</span>
+      </article>
+    </section>
+
+    <!-- Audit Results Tabs -->
+    <section class="panel results-panel" aria-label="Cleaned data preview and audit report">
+      <div class="tabs-bar">
+        <div class="tabs-left" role="tablist" aria-label="Output views">
+          <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="clean">
+            Clean Leads
+            <span class="tab-count" id="tabCountClean">0</span>
+          </button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="rejected">
+            Rejected &amp; Filtered
+            <span class="tab-count" id="tabCountRejected">0</span>
+          </button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="json">
+            JSON Audit Report
+          </button>
+        </div>
+
+        <div class="tabs-right">
+          <div class="legend" id="cleanLegend" aria-label="Cell highlight legend">
+            <span class="legend-item"><i class="swatch cleaned"></i>Normalized</span>
+            <span class="legend-item"><i class="swatch backfilled"></i>Backfilled</span>
+            <span class="legend-item"><i class="swatch intl"></i>Intl Kept</span>
+          </div>
+          <input type="search" id="searchInput" class="search-input" placeholder="Filter rows…" aria-label="Filter table rows">
+        </div>
+      </div>
+
+      <!-- Tab 1: Clean Leads -->
+      <div class="tab-pane active" data-pane="clean" role="tabpanel">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>full_name</th>
+                <th>email</th>
+                <th>phone</th>
+                <th>company</th>
+                <th>source</th>
+              </tr>
+            </thead>
+            <tbody id="cleanTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 2: Rejected & Filtered -->
+      <div class="tab-pane" data-pane="rejected" role="tabpanel">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>source_row</th>
+                <th>reject_reason</th>
+                <th>full_name</th>
+                <th>email</th>
+                <th>phone</th>
+                <th>company</th>
+                <th>source</th>
+              </tr>
+            </thead>
+            <tbody id="rejectedTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 3: JSON Audit Report -->
+      <div class="tab-pane" data-pane="json" role="tabpanel">
+        <div class="json-wrap">
+          <div class="json-head">
+            <span>audit_report.json</span>
+            <div class="json-actions">
+              <button type="button" class="btn-dark-ghost" id="btnCopyJson">Copy JSON</button>
+            </div>
+          </div>
+          <pre class="json-pre" id="jsonReportPre">{}</pre>
+        </div>
+      </div>
+
+      <div class="stats-footnote" id="statsFootnote"></div>
+    </section>
+
+    <!-- Restrained Studio Card (Open-Source CLI + Custom Automation) -->
+    <section class="studio-card" aria-label="Open-source CLI and custom automation options">
+      <div class="studio-half studio-half-light">
+        <div class="studio-kicker">Free &amp; Open Source · Python 3 Stdlib</div>
+        <h2>Cleaning millions of rows or scheduled batch jobs?</h2>
+        <p>
+          This browser utility mirrors the exact logic of our zero-dependency Python CLI. Run it locally, inside cron, or in CI pipelines with full audit logging and rejected-row exports.
+        </p>
+        <div class="studio-code-line">python clean_leads.py --input leads.csv --exclude-role-emails --rejected-out rejected.csv</div>
+        <div class="studio-cta-row">
+          <a href="https://github.com/riwshss/b2b-lead-csv-cleaner" class="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer">View GitHub Repo →</a>
+          <a href="../../demos/data-pipeline/index.html" class="btn btn-secondary btn-sm">Pipeline Walkthrough</a>
+        </div>
+      </div>
+
+      <div class="studio-half studio-half-dark">
+        <div class="studio-kicker">QuietShip Studio · Async Fixed Scope</div>
+        <h2>Need custom scrapers, API sync, or multi-file ETL?</h2>
+        <p>
+          If your workflow goes beyond single-file CSV cleaning — Playwright scraping, CRM deduplication, webhook glue, or custom regex rules — send a short written brief for a fixed-scope turnaround.
+        </p>
+        <div class="studio-cta-row">
+          <a href="https://www.fiverr.com/riwshss/build-python-automation-scripts-web-scrapers-and-clean-data" class="btn btn-accent btn-sm" target="_blank" rel="noopener noreferrer">Fiverr · $30 24h Quick Fix →</a>
+          <a href="../../index.html" class="btn btn-outline-dark btn-sm">Back to QuietShip Studio</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>© QuietShip Studio · Zero tracking, zero uploads. Every row is parsed and exported locally in your browser.</div>
+      <div class="footer-links">
+        <a href="../../index.html">Studio Home</a>
+        <a href="https://github.com/riwshss/b2b-lead-csv-cleaner" target="_blank" rel="noopener noreferrer">GitHub CLI</a>
+        <a href="https://www.fiverr.com/riwshss/build-python-automation-scripts-web-scrapers-and-clean-data" target="_blank" rel="noopener noreferrer">Fiverr Quick Fix</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>
